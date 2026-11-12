@@ -37,17 +37,21 @@ public class TakingTurnsQueue
         {
             throw new InvalidOperationException("No one in the queue.");
         }
-        else
+        Person person = _people.Dequeue();
+        if (person.Turns <= 0)
         {
-            Person person = _people.Dequeue();
-            if (person.Turns > 1)
-            {
-                person.Turns -= 1;
-                _people.Enqueue(person);
-            }
-
-            return person;
+            // Infinite turns: put them back without changing Turns
+            _people.Enqueue(person);
         }
+        else if (person.Turns > 1)
+        {
+            // Turns left: use one up and put them back
+            person.Turns -= 1;
+            _people.Enqueue(person);
+        }
+        // Turns == 1: that was their last turn, so they are not re-added
+        return person;
+
     }
 
     public override string ToString()
