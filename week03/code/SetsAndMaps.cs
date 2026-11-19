@@ -21,8 +21,21 @@ public static class SetsAndMaps
     /// <param name="words">An array of 2-character words (lowercase, no duplicates)</param>
     public static string[] FindPairs(string[] words)
     {
-        // TODO Problem 1 - ADD YOUR CODE HERE
-        return [];
+        var seenWords = new HashSet<string>();
+        var pairs = new List<string>();
+        foreach (var word in words)
+        {
+            if (word[0] == word[1])
+                continue;
+
+            var reversed = new string(new[] {word[1], word[0]});
+
+            if (seenWords.Contains(reversed))
+                pairs.Add($"{reversed} & {word}");
+
+            seenWords.Add(word);
+        }
+        return pairs.ToArray();
     }
 
     /// <summary>
@@ -42,7 +55,10 @@ public static class SetsAndMaps
         foreach (var line in File.ReadLines(filename))
         {
             var fields = line.Split(",");
-            // TODO Problem 2 - ADD YOUR CODE HERE
+            var degree = fields[3].Trim();
+            if (!degrees.ContainsKey(degree))
+                degrees[degree] = 0;
+            degrees[degree]++;
         }
 
         return degrees;
@@ -66,8 +82,35 @@ public static class SetsAndMaps
     /// </summary>
     public static bool IsAnagram(string word1, string word2)
     {
-        // TODO Problem 3 - ADD YOUR CODE HERE
-        return false;
+        var counts = new Dictionary<char, int>();
+        foreach (var c in word1)
+        {
+            if (c == ' ')
+                continue;
+
+            var letter = char.ToLower(c);
+            counts.TryGetValue(letter, out var count);
+            counts[letter] = count + 1;
+        }
+
+        foreach (var c in word2)
+        {
+            if (c == ' ')
+                continue;
+            var letter = char.ToLower(c);
+            if (!counts.TryGetValue(letter, out var count) || count == 0)
+                return false;
+
+            counts[letter] = count - 1;
+        }
+
+        foreach (var count in counts.Values)
+        {
+            if (count != 0)
+                return false;
+        }
+
+        return true;
     }
 
     /// <summary>
@@ -101,6 +144,11 @@ public static class SetsAndMaps
         // on those classes so that the call to Deserialize above works properly.
         // 2. Add code below to create a string out each place a earthquake has happened today and its magitude.
         // 3. Return an array of these string descriptions.
-        return [];
+        var results = new List<string>();
+        foreach (var feature in featureCollection!.Features)
+        {
+            results.Add($"{feature.Properties.Place} - Mag {feature.Properties.Mag}");
+        }
+        return results.ToArray();
     }
 }
