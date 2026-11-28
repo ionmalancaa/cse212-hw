@@ -33,6 +33,16 @@ public class LinkedList : IEnumerable<int>
     public void InsertTail(int value)
     {
         // TODO Problem 1
+        Node newNode = new(value);
+        // Point head and tail to the new node, if list is empty.
+        if (_tail is null) {
+            _head = newNode;
+            _tail = newNode;
+        } else {
+            newNode.Prev = _tail; // Connect new node to the previous tail
+            _tail.Next = newNode; // Connect the previous tail to the new node
+            _tail = newNode;      // Update the tail to point to the new node
+        }
     }
 
 
@@ -65,6 +75,16 @@ public class LinkedList : IEnumerable<int>
     public void RemoveTail()
     {
         // TODO Problem 2
+        // One item (or empty list): the list becomes empty.
+        if (_head == _tail) {
+            _head = null;
+            _tail = null;
+        }
+        // If there is more than one item, only the tail changes.
+        else if (_tail is not null) {
+            _tail.Prev!.Next = null; // Disconnect the 2nd to last node from the last
+            _tail = _tail.Prev; // Update the tail to point to the 2nd to last
+        }
     }
 
     /// <summary>
@@ -109,6 +129,21 @@ public class LinkedList : IEnumerable<int>
     public void Remove(int value)
     {
         // TODO Problem 3
+        Node? curr = _head;
+        while (curr is not null) {
+            if (curr.Data == value) {
+                if (curr == _head) {
+                    RemoveHead();
+                } else if (curr == _tail) {
+                    RemoveTail();
+                } else {
+                    curr.Prev!.Next = curr.Next; // Node before skips over curr
+                    curr.Next!.Prev = curr.Prev; // Node after points back past curr
+                }
+                return; // Stop after removing the first match
+            }
+            curr = curr.Next;
+        }
     }
 
     /// <summary>
@@ -117,6 +152,13 @@ public class LinkedList : IEnumerable<int>
     public void Replace(int oldValue, int newValue)
     {
         // TODO Problem 4
+        Node? curr = _head;
+        while (curr is not null) {
+            if (curr.Data == oldValue) {
+                curr.Data = newValue;
+            }
+            curr = curr.Next; // Go until replace all matches
+        }
     }
 
     /// <summary>
@@ -147,7 +189,11 @@ public class LinkedList : IEnumerable<int>
     public IEnumerable Reverse()
     {
         // TODO Problem 5
-        yield return 0; // replace this line with the correct yield return statement(s)
+        var curr = _tail; // Start at the end
+        while (curr is not null) {
+            yield return curr.Data; // Provide (yield) each item
+            curr = curr.Prev;       // Go backward in the linked list
+        }
     }
 
     public override string ToString()
